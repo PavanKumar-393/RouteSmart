@@ -7,6 +7,10 @@ from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
+TIDB_CA_PATH = os.getenv("TIDB_CA_PATH", "certs/isrgrootx1.pem")
+
+if not os.path.isabs(TIDB_CA_PATH):
+    TIDB_CA_PATH = str(BASE_DIR / TIDB_CA_PATH)
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 ORS_API_KEY = os.getenv("ORS_API_KEY")
 SECRET_KEY = os.getenv("SECRET_KEY")
@@ -91,7 +95,7 @@ DATABASES = {
         'HOST': os.getenv('TIDB_HOST'),
         'PORT': os.getenv('TIDB_PORT'),
         'OPTIONS': {
-            'ssl_ca': os.getenv('TIDB_CA_PATH'),
+            'ssl_ca': 'TIDB_CA_PATH',
             'ssl_verify_cert': True,
             'ssl_verify_identity': True,
         },
