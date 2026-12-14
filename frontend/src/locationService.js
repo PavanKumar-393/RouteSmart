@@ -1,5 +1,6 @@
 
 const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
+const API_BASE_URL = "https://routesmart-backend.onrender.com/api";
 
 export async function searchLocation(place) {
   if (!place.trim()) {
@@ -46,9 +47,6 @@ export async function searchLocation(place) {
 }
 
 
-
-const PHOTON_URL = "https://photon.komoot.io/api/";
-
 export async function searchLocationSuggestions(place) {
   if (!place.trim() || place.trim().length < 2) {
     return [];
@@ -56,12 +54,11 @@ export async function searchLocationSuggestions(place) {
 
   const params = new URLSearchParams({
     q: place.trim(),
-    limit: "5",
-    countrycode: "IN",
-    lang: "en",
   });
 
-  const response = await fetch(`${PHOTON_URL}?${params}`);
+  const response = await fetch(
+    `${API_BASE_URL}/location-suggestions/?${params}`
+  );
 
   if (!response.ok) {
     throw new Error("Unable to load location suggestions.");
@@ -72,7 +69,7 @@ export async function searchLocationSuggestions(place) {
   return data.features
     .filter((feature) => {
       return (
-        feature.properties?.country?.toLowerCase() === "india" &&
+        feature.properties?.country_code === "in" &&
         feature.geometry?.coordinates?.length === 2
       );
     })
@@ -80,27 +77,13 @@ export async function searchLocationSuggestions(place) {
       const properties = feature.properties;
       const [longitude, latitude] = feature.geometry.coordinates;
 
-      const name = [
-        properties.name,
-        properties.street,
-        properties.district,
-        properties.city,
-        properties.state,
-        properties.country,
-      ]
-        .filter(Boolean)
-        .filter((value, index, array) => array.indexOf(value) === index)
-        .join(", ");
-
       return {
-        name,
+        name: properties.formatted,
         latitude: Number(latitude),
         longitude: Number(longitude),
       };
     });
 }
-
-
 
 const REVERSE_NOMINATIM_URL =
   "https://nominatim.openstreetmap.org/reverse";
