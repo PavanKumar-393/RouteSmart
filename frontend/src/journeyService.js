@@ -1,8 +1,7 @@
 
 import { getBrowserId } from "./browserService";
 
-const API_URL = "http://127.0.0.1:8000/api/journeys/";
-
+const API_URL = "https://routesmart-backend.onrender.com/api/journeys/";
 export async function getRecentJourneys() {
   const browserId = getBrowserId();
 
