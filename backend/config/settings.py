@@ -12,6 +12,7 @@ TIDB_CA_PATH = os.getenv("TIDB_CA_PATH", "certs/isrgrootx1.pem")
 if not os.path.isabs(TIDB_CA_PATH):
     TIDB_CA_PATH = str(BASE_DIR / TIDB_CA_PATH)
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 ORS_API_KEY = os.getenv("ORS_API_KEY")
 GEOAPIFY_API_KEY = os.getenv("GEOAPIFY_API_KEY")
 SECRET_KEY = os.getenv("SECRET_KEY")

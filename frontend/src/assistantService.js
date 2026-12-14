@@ -1,3 +1,4 @@
+//const API_URL = "https://routesmart-backend.onrender.com/api/ai-assistant/";
 const API_URL = "https://routesmart-backend.onrender.com/api/ai-assistant/";
 
 export async function askAssistant(message, routes) {

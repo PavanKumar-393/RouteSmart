@@ -587,10 +587,7 @@ const handleChatSubmit = async (event) => {
 
   if (!question || isChatLoading) return;
 
-  if (!routes.length) {
-    setChatError("Please search for a route first before asking questions.");
-    return;
-  }
+  
 
   setChatMessages((previous) => [
     ...previous,
@@ -1279,7 +1276,7 @@ useEffect(() => {
 
         <div>
           <strong>RouteSmart AI</strong>
-          <span>Gemini-powered assistant</span>
+          <span>Your Smart AI Assistant</span>
         </div>
       </div>
 
