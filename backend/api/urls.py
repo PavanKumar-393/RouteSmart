@@ -5,7 +5,7 @@ from . import views
 urlpatterns = [
     path('', views.home, name='api-home'),
     path('routes/', views.route_options, name='route-options'),
-
+    path('location-suggestions/', views.location_suggestions, name='location-suggestions'),
     # AI Assistant
     path('ai-assistant/', views.ai_assistant, name='ai-assistant'),
 
@@ -24,5 +24,5 @@ path(
     views.delete_all_journeys,
     name='delete-all-journeys'
 ),
-path('routes/', views.route_options, name='route-options'),
+
 ]

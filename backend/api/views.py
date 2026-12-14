@@ -318,3 +318,50 @@ def delete_all_journeys(request):
         "message": "All recent journeys deleted successfully.",
         "deleted_count": deleted_count
     })
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def location_suggestions(request):
+    query = request.query_params.get('q', '').strip()
+
+    if len(query) < 2:
+        return Response({"features": []})
+
+    api_key = settings.GEOAPIFY_API_KEY
+
+    if not api_key:
+        return Response(
+            {"error": "Location service is not configured."},
+            status=503,
+        )
+
+    try:
+        response = requests.get(
+            "https://api.geoapify.com/v1/geocode/autocomplete",
+            params={
+                "text": query,
+                "filter": "countrycode:in",
+                "limit": 5,
+                "lang": "en",
+                "apiKey": api_key,
+            },
+            timeout=10,
+        )
+
+        response.raise_for_status()
+        data = response.json()
+
+        data["features"] = [
+            feature for feature in data.get("features", [])
+            if feature.get("properties", {}).get("country_code") == "in"
+            and feature.get("geometry", {}).get("coordinates")
+        ]
+
+        return Response(data)
+
+    except requests.RequestException:
+        return Response(
+            {"error": "Unable to load location suggestions."},
+            status=502,
+        )

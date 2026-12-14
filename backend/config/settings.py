@@ -13,6 +13,7 @@ if not os.path.isabs(TIDB_CA_PATH):
     TIDB_CA_PATH = str(BASE_DIR / TIDB_CA_PATH)
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 ORS_API_KEY = os.getenv("ORS_API_KEY")
+GEOAPIFY_API_KEY = os.getenv("GEOAPIFY_API_KEY")
 SECRET_KEY = os.getenv("SECRET_KEY")
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
@@ -159,7 +160,8 @@ MAILERS = {
     },
 }
 
+
 CORS_ALLOWED_ORIGINS = os.getenv(
     "CORS_ALLOWED_ORIGINS",
-    "http://localhost:5173,http://127.0.0.1:5173"
+    "http://localhost:5173,http://127.0.0.1:5173,https://routesmart-app.vercel.app"
 ).split(",")
