@@ -5,7 +5,8 @@ from rest_framework.response import Response
 from .models import Journey
 from .serializers import JourneySerializer
 from .ai_service import ask_route_assistant
-
+import requests
+from django.conf import settings
 
 @api_view(['GET'])
 def home(request):
@@ -14,6 +15,123 @@ def home(request):
         "status": "success",
         "project": "Intelligent Route Planner"
     })
+
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def route_options(request):
+    api_key = settings.ORS_API_KEY
+
+    if not api_key:
+        return Response(
+            {"error": {"message": "Routing service is not configured."}},
+            status=503
+        )
+
+    coordinates = request.data.get("coordinates")
+
+    # Validate the two coordinate pairs.
+    if not isinstance(coordinates, list) or len(coordinates) != 2:
+        return Response(
+            {"error": {"message": "Invalid route coordinates."}},
+            status=400
+        )
+
+    try:
+        for point in coordinates:
+            if not isinstance(point, list) or len(point) != 2:
+                raise ValueError
+
+            longitude, latitude = point
+
+            if (
+                isinstance(longitude, bool)
+                or isinstance(latitude, bool)
+            ):
+                raise ValueError
+
+            longitude = float(longitude)
+            latitude = float(latitude)
+
+            if not (-180 <= longitude <= 180):
+                raise ValueError
+
+            if not (-90 <= latitude <= 90):
+                raise ValueError
+
+        coordinates = [
+            [float(point[0]), float(point[1])]
+            for point in coordinates
+        ]
+
+    except (TypeError, ValueError, IndexError):
+        return Response(
+            {"error": {"message": "Invalid route coordinates."}},
+            status=400
+        )
+
+    url = (
+        "https://api.heigit.org/openrouteservice/"
+        "v2/directions/driving-car/geojson"
+    )
+
+    headers = {
+        "Authorization": api_key,
+        "Content-Type": "application/json",
+    }
+
+    payload = {
+        "coordinates": coordinates,
+        "instructions": False,
+        "alternative_routes": {
+            "target_count": 3,
+            "weight_factor": 1.4,
+            "share_factor": 0.6,
+        },
+    }
+
+    try:
+        response = requests.post(
+            url,
+            json=payload,
+            headers=headers,
+            timeout=25
+        )
+
+        data = response.json()
+
+        # Retry without alternatives if ORS rejects the
+        # alternative-route distance limit.
+        if (
+            not response.ok
+            and "100000.0 meters"
+            in data.get("error", {}).get("message", "")
+        ):
+            payload.pop("alternative_routes")
+
+            response = requests.post(
+                url,
+                json=payload,
+                headers=headers,
+                timeout=25
+            )
+
+            data = response.json()
+
+        return Response(data, status=response.status_code)
+
+    except requests.RequestException:
+        return Response(
+            {"error": {"message": "Routing service is temporarily unavailable."}},
+            status=502
+        )
+    except ValueError:
+        return Response(
+            {"error": {"message": "Invalid response from routing service."}},
+            status=502
+        )
+
 
 
 @api_view(['POST'])

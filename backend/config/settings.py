@@ -8,13 +8,17 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-
+ORS_API_KEY = os.getenv("ORS_API_KEY")
+SECRET_KEY = os.getenv("SECRET_KEY")
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
 
-SECRET_KEY = os.getenv('django-insecure-!&@jc9tqzf_2=z8gi8ri=s9-o-hzz%&0=dqrz0qw-*bz2(81o)')
+
+
+
+
 
 DEBUG = os.getenv("DEBUG", "True") == "True"
 

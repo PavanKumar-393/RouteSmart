@@ -1,6 +1,4 @@
-
-const ORS_URL =
-  "https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson";
+const API_URL = "http://127.0.0.1:8000/api/routes/";
 
 
 function calculateStraightLineDistance(start, destination) {
@@ -138,68 +136,31 @@ function calculateRouteSimilarity(routeA, routeB) {
 
 
 export async function getRoutes(startLocation, destinationLocation) {
-  const apiKey = import.meta.env.VITE_ORS_API_KEY;
-
-  if (!apiKey) {
-    throw new Error("OpenRouteService API key is missing. Check your .env file.");
-  }
-
   const approximateDistance = calculateStraightLineDistance(
-  startLocation,
-  destinationLocation
-);
-
-if (approximateDistance > 200) {
-  throw new Error(
-    "This journey is outside RouteSmart's 200 km service area."
+    startLocation,
+    destinationLocation
   );
-}
+
+  if (approximateDistance > 200) {
+    throw new Error(
+      "This journey is outside RouteSmart's 200 km service area."
+    );
+  }
 
   const coordinates = [
     [startLocation.longitude, startLocation.latitude],
     [destinationLocation.longitude, destinationLocation.latitude],
   ];
 
-  const requestRoutes = async (useAlternatives) => {
-    const body = {
-      coordinates,
-      instructions: false,
-    };
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ coordinates }),
+  });
 
-    if (useAlternatives) {
-      body.alternative_routes = {
-        target_count: 3,
-        weight_factor: 1.4,
-        share_factor: 0.6,
-      };
-    }
-
-    const response = await fetch(ORS_URL, {
-      method: "POST",
-      headers: {
-        Authorization: apiKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-    });
-
-    const data = await response.json();
-
-    return { response, data };
-  };
-
-  // Request alternative routes first.
-  let { response, data } = await requestRoutes(true);
-
-  // Retry without alternatives if ORS rejects the 100 km alternative limit.
-  if (
-    !response.ok &&
-    data.error?.message?.includes("100000.0 meters")
-  ) {
-    console.log("Retrying without alternative routes...");
-
-    ({ response, data } = await requestRoutes(false));
-  }
+  const data = await response.json();
 
   if (!response.ok) {
     const errorMessage = data.error?.message || "";
@@ -254,27 +215,26 @@ if (approximateDistance > 200) {
     );
   }
 
-
   // Remove routes with identical road paths.
-const uniqueRoutes = [];
+  const uniqueRoutes = [];
 
-for (const route of routes) {
-  const isDuplicate = uniqueRoutes.some(
-    (existingRoute) =>
-      calculateRouteSimilarity(existingRoute, route) >= 90
-  );
+  for (const route of routes) {
+    const isDuplicate = uniqueRoutes.some(
+      (existingRoute) =>
+        calculateRouteSimilarity(existingRoute, route) >= 90
+    );
 
-  if (!isDuplicate) {
-    uniqueRoutes.push(route);
+    if (!isDuplicate) {
+      uniqueRoutes.push(route);
+    }
   }
-}
 
-return uniqueRoutes.map((route, index) => ({
-  ...route,
-  id: index + 1,
-  name: `Route ${index + 1}`,
-  description:
-    index === 0 ? "Shortest distance" : "Alternative route",
-  color: ["#32e6bd", "#8b83ff", "#f5b85c"][index % 3],
-}));
+  return uniqueRoutes.map((route, index) => ({
+    ...route,
+    id: index + 1,
+    name: `Route ${index + 1}`,
+    description:
+      index === 0 ? "Shortest distance" : "Alternative route",
+    color: ["#32e6bd", "#8b83ff", "#f5b85c"][index % 3],
+  }));
 }
