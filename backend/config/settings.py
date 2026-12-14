@@ -95,7 +95,7 @@ DATABASES = {
         'HOST': os.getenv('TIDB_HOST'),
         'PORT': os.getenv('TIDB_PORT'),
         'OPTIONS': {
-            'ssl_ca': 'TIDB_CA_PATH',
+            'ssl_ca': TIDB_CA_PATH,
             'ssl_verify_cert': True,
             'ssl_verify_identity': True,
         },
